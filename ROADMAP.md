@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-18 |
-| Progress | **109 / 115 tasks (95%)** |
+| Progress | **110 / 116 tasks (95%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -20,7 +20,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | 2026-12-16 | `wave/dimeji-dev399-pactwright` (#300-#303) | — | Added verifier privacy redactors (secret keys/tokens and toggleable PII with Luhn cards), an idempotent dry-runnable evidence retention sweeper, and an HMAC-signed seller webhook dispatcher with bounded retries, timeouts and an SSRF guard, with adversarial tests for each. |
 | 2026-12-16 | `wave/essence-oss-pactwright` (#309-#312) | — | Added ADR-019 and ADR-020 adversarial HTTP/challenge suites, exact `verify.minAmount` boundary tests with negative-minAmount schema rejection, and the deterministic `MockLlmProvider` test harness (queued readings, delays, 429s, refusals, production guard). |
 | Foundations (this repo) | 7 | 7 | 100% |
-| Phase 3 — Kit | 33 | 31 | 94% |
+| Phase 3 — Kit | 34 | 32 | 94% |
 | Phase 4 — Verifier | 54 | 53 | 98% |
 | Phase 7 — v1 | 12 | 10 | 83% |
 | Phase 8 — v1.1 | 2 | 1 | 50% |
@@ -75,6 +75,7 @@ SDK, MCP and CLI for M0 and M2.
 - [x] **K-31** `@pactwright/cli` README command reference, exit codes and sync test (#273, 2026-12-16)
 - [x] **K-33** `pactwright deadlines` calculator converting durations to Stellar ledger deadlines with max-pact-ledgers and ordering checks (issue #263, 2026-12-18)
 - [x] **K-34** Seller startup-checks failure matrix across testnet and pubnet with pubnet guard and trustline checks (issue #251, 2026-12-18)
+- [x] **K-35** Exhaustive boundary and property tests for `core/amounts.ts`: seven-decimal precision, i64 and i128 bounds, rejected notations, round-trip normalization — wave · T · K-02 · ARCH §7 (#294, 2026-12-18)
 
 ## Phase 4 — Verifier
 
@@ -175,6 +176,7 @@ Mainnet operation of the pieces this repo runs: the verifier and the end-to-end 
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-18 | `test/issues-284-286-291-294` (#294) | K-35 (new, `[x]`) | `packages/core/test/amounts-edges.test.ts` pins `toStroops` / `fromStroops` at their edges: seven-place precision, trailing and leading zeros, an eighth decimal (even a zero one), scientific notation, whitespace and invisible characters, signs, a bare or doubled point, digit separators, `NaN`/`Infinity`, hex and non-ASCII digits are all refused; the first stroop above the signed 64-bit maximum is accepted (the range is i128, so treating it as overflow would be a regression) and the i128 bounds are exact on both sides; `fromStroops` formats negative deltas but `toStroops` refuses them back; seeded random properties check the stroop round trip, canonical text, ordering and additivity. Tests only, no change to `amounts.ts`. Counts 109/115 → 110/116, Phase 3 31/33 → 32/34. |
 | 2026-12-18 | `feat/kit-issues-219-226-251-263` (#219, #226, #251, #263) | K-33, K-34, V-55, V-56 (new, `[x]`) | Added the `pactwright deadlines` CLI calculator (`packages/cli/src/commands/deadlines.ts`) with duration parsing, ledger conversion, ordering and `max_pact_ledgers` checks plus tests and README docs; added the seller startup-checks failure matrix for testnet and pubnet (`packages/seller/test/startup-checks-matrix.test.ts`); added partial-amount precision tests across every registered verifier rule (`services/verifier/test/rules/partial-amount-precision.test.ts`); and added `security-audit-report` unit tests (`services/verifier/test/rules/security-audit-report.test.ts`) covering clean zero-finding audits, commit binding, missing sections, critical issues and fail-closed inputs. Progress 109/115. |
 | 2026-12-18 | `chore/release-npm-publish` | K-17 (status unchanged) | The npm publish step from #334, split out because the PR guard blocks fork PRs that edit workflows. `release.yml` now runs `pnpm changeset publish` with provenance and fails until the `NPM_TOKEN` repository secret is set. |
 | 2026-12-17 | `king_daveed/pactwright-81-128` | K-17 → `[x]`; #128 facilitator scheme fixes | Moved all publishable packages to the fresh `@pactwright-kit` scope with public provenance publishing, made the release workflow publish through changesets, defaulted the seller scaffolder and READMEs to npm installs, and tightened the `pact` reference validator (transfer destination and cap amount, mandatory condition hash, removed unused daily fee ceiling). Progress 68/74. |
