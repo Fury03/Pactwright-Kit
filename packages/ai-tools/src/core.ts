@@ -6,7 +6,13 @@
 import type { Pactwright } from "@pactwright-kit/agent";
 import { tools as mcpTools, type ToolContext, type ToolDefinition } from "@pactwright-kit/mcp";
 
-export type PactwrightToolName = "pactwright_find_sellers" | "pactwright_buy" | "pactwright_get_pact" | "pactwright_dispute" | "pactwright_get_certificate";
+export type PactwrightToolName =
+  | "pactwright_find_sellers"
+  | "pactwright_preview_offer"
+  | "pactwright_buy"
+  | "pactwright_get_pact"
+  | "pactwright_dispute"
+  | "pactwright_get_certificate";
 
 /** The tools these adapters expose. A tool added to the MCP server needs its context wired here first. */
 const PORTABLE_TOOLS: ReadonlySet<string> = new Set<PactwrightToolName>([
@@ -48,7 +54,10 @@ export interface PortableTool {
 }
 
 /** The tools, framework-neutral. Each adapter turns these into its own tool type. */
-export function portableTools(agent: Pactwright, options: PactwrightToolOptions = {}): PortableTool[] {
+export function portableTools(
+  agent: Pactwright,
+  options: PactwrightToolOptions = {},
+): PortableTool[] {
   // One context for every tool, so a pact bought in one call can be read or disputed by id in the next.
   const context: ToolContext = { agent, pacts: new Map() };
   return mcpTools

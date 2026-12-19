@@ -32,6 +32,10 @@ export interface ToolContext {
   budget?: BudgetReader;
   /** Pacts bought through this server, by lower-case id. Lives as long as the server process. */
   pacts?: Map<string, KnownPact>;
+  /** Custom fetch implementation for read-only HTTP inspection tools and tests. */
+  fetchImpl?: typeof fetch;
+  /** Opt-in override permitting localhost/private-IP targets in `pactwright_preview_offer`. */
+  allowPrivateHosts?: boolean;
 }
 
 /**
