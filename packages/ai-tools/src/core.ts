@@ -17,6 +17,7 @@ export type PactwrightToolName =
 /** The tools these adapters expose. A tool added to the MCP server needs its context wired here first. */
 const PORTABLE_TOOLS: ReadonlySet<string> = new Set<PactwrightToolName>([
   "pactwright_find_sellers",
+  "pactwright_preview_offer",
   "pactwright_buy",
   "pactwright_get_pact",
   "pactwright_dispute",
@@ -71,8 +72,9 @@ export function portableTools(
       async run(raw: unknown) {
         const args = t.input.parse(raw ?? {});
         if (t.name === "pactwright_buy" && options.approveSpend) {
-          const approved = await options.approveSpend(args as unknown as BuyRequest);
-          if (!approved) return { refused: true, reason: "the purchase was not approved; nothing was paid" };
+          const approved = await options.approveSpend(args as BuyRequest);
+          if (!approved)
+            return { refused: true, reason: "the purchase was not approved; nothing was paid" };
         }
         const handler = t.handler as (input: unknown, ctx: ToolContext) => Promise<unknown>;
         return handler(args, context);
