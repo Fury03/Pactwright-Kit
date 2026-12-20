@@ -72,7 +72,7 @@ export function portableTools(
       async run(raw: unknown) {
         const args = t.input.parse(raw ?? {});
         if (t.name === "pactwright_buy" && options.approveSpend) {
-          const approved = await options.approveSpend(args as BuyRequest);
+          const approved = await options.approveSpend(args as unknown as BuyRequest);
           if (!approved)
             return { refused: true, reason: "the purchase was not approved; nothing was paid" };
         }
